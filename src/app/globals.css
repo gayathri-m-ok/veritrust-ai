@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root { --canvas: #F5FAFA; --card: #FFFFFF; --line: #E2E8F0; --deep: #14313A; --ocean: #0D9488; --coral: #F28C6F; --coral-hover: #E36414; }
+html { background: var(--canvas); scroll-behavior: smooth; }
+body { color: var(--deep); font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--ocean); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+.clinical-grid {
+  background-color: #FFFFFF;
+  background-image: radial-gradient(circle at 88% 12%, rgba(13,148,136,.10), transparent 42%),
+    linear-gradient(rgba(226,232,240,.6) 1px, transparent 1px), linear-gradient(90deg, rgba(226,232,240,.6) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+}
