@@ -47,7 +47,9 @@ export default function CaseStudyDrawer({ open, onClose }: { open: boolean; onCl
             <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-6">
               {tab === 0 && (<>
                 <Block title="Problem statement"><p>Assistants usually present every recommendation with the same authority, even when the evidence behind it is weak or conflicting. Users cannot see when the system is uncertain, which invites automation bias instead of calibrated trust.</p></Block>
-                <Block title="Research gap"><p>Many studies test explanations or raw confidence numbers in expert tasks. Fewer isolate a glanceable, domain-neutral consensus cue in an everyday consumer wellness setting, while also checking that it does not cause blanket distrust.</p></Block>
+                <Block title="Research gap">
+                  <p>Prior automation-bias and explainability studies largely target trained clinicians in high-stakes hospital decision-support tools. Fewer isolate a glanceable, domain-neutral consensus cue for laypeople consulting AI on everyday consumer health and skincare—where users lack clinical training to spot subtle contraindications—while verifying that uncertainty cues do not trigger blanket distrust on accurate advice.</p>
+                </Block>
                 <Block title="Constant vs. manipulated variable">
                   <p><b>Constant:</b> the recommendation sentence is identical in wording and length across conditions. <b>Manipulated:</b> whether a Clinical Consensus Meter, a one-line guideline tag, and an inspectable clinical note accompany it.</p>
                 </Block>
