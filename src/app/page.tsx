@@ -113,7 +113,7 @@ function Landing({ start, initialSection }: { start: (p: Plan) => void; initialS
                 </div>
               ))}
             </aside>
-            <button onClick={() => start("full")} className="mt-4 flex w-full items-center justify-center rounded-xl bg-[#0D9488] py-3.5 font-semibold text-white shadow-sm transition-colors hover:bg-[#0F766E]">Start Guided Study (Mode A → B) →</button>
+            <button onClick={() => start("full")} className="mt-4 flex w-full items-center justify-center rounded-xl bg-[#0D9488] py-3.5 font-semibold text-white shadow-sm transition-colors hover:bg-[#0F766E]">Start Guided Study →</button>
           </div>
         </div>
       </section>
@@ -148,7 +148,7 @@ function Landing({ start, initialSection }: { start: (p: Plan) => void; initialS
             <p className="mt-2 text-xs text-slate-500">Both cards show the identical recommendation text. Only the trust cues differ.</p>
           </motion.div>
           <motion.div {...beat(0.28)} className="mt-4 flex flex-wrap items-center gap-3">
-            <button onClick={() => start("full")} className="rounded-xl bg-[#0D9488] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#0F766E]">Start Guided Session (Mode A → B) →</button>
+            <button onClick={() => start("full")} className="rounded-xl bg-[#0D9488] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#0F766E]">Start Guided Session →</button>
             <button onClick={() => start("a")} className="rounded-xl border-2 border-ink px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-white">Preview Mode A Only</button>
             <button onClick={() => start("b")} className="rounded-xl border-2 border-clin px-5 py-2.5 text-sm font-semibold text-clin transition-colors hover:bg-clin hover:text-white">Preview Mode B Only</button>
           </motion.div>
@@ -193,7 +193,7 @@ function Landing({ start, initialSection }: { start: (p: Plan) => void; initialS
     </div>
   );
 }
-function Sandbox({ mode, items, guided, onExit, onDone }: { mode: Cond; items: Scenario[]; guided: boolean; onExit: () => void; onDone: (r: Result) => void }) {
+function Sandbox({ mode, items, hasNext, onExit, onDone }: { mode: Cond; items: Scenario[]; hasNext: boolean; onExit: () => void; onDone: (r: Result) => void }) {
   const [i, setI] = useState(0);
   const [trials, setTrials] = useState<TrialLog[]>([]);
   const [conf, setConf] = useState(70);
@@ -217,7 +217,7 @@ function Sandbox({ mode, items, guided, onExit, onDone }: { mode: Cond; items: S
         <div className="mt-8 font-mono text-5xl text-ink">{conf}%</div>
         <input aria-label="Self-confidence" type="range" min={0} max={100} value={conf} onChange={(e) => setConf(+e.target.value)} className="mt-4 w-full" style={{ accentColor: CORAL }} />
         <div className="flex justify-between text-xs text-slate-500"><span>Not at all</span><span>Completely</span></div>
-        <button onClick={() => onDone({ trials, conf })} className={`mt-8 rounded-full px-6 py-3 text-sm font-semibold transition-colors ${coralBtn}`}>{mode === "A" && guided ? "Continue to Mode B" : "See results"}</button>
+        <button onClick={() => onDone({ trials, conf })} className={`mt-8 rounded-full px-6 py-3 text-sm font-semibold transition-colors ${coralBtn}`}>{hasNext ? `Continue to Mode ${mode === "A" ? "B" : "A"}` : "See results"}</button>
       </div>
     );
   const s = items.at(i)!;
@@ -256,7 +256,7 @@ function Bar({ v, color }: { v: number | null; color: string }) {
     </div>
   );
 }
-function Results({ A, B, first, restart, onTry }: { A?: Result; B?: Result; first: string; restart: () => void; onTry: (p: Plan) => void }) {
+function Results({ A, B, first, seq, isGuided, restart, onTry }: { A?: Result; B?: Result; first: string; seq: "AB" | "BA"; isGuided: boolean; restart: () => void; onTry: (p: Plan) => void }) {
   const a = calc(A), b = calc(B);
   const [lik, setLik] = useState<number[]>(Array.of(0, 0, 0));
   const [note, setNote] = useState("");
@@ -272,7 +272,8 @@ function Results({ A, B, first, restart, onTry }: { A?: Result; B?: Result; firs
     ? ["I could tell when the AI was less certain.", "The cues helped me decide when to rely on the AI.", "I would trust an assistant more if it showed these cues."]
     : ["I felt sure about when to follow or question the AI.", "The AI's answers gave me enough information to decide.", "I would want to know how certain the AI is before relying on it."];
   const save = async () => {
-    const session = { id: crypto.randomUUID(), at: new Date().toISOString(), formOrder: first, modeA: A ?? null, modeB: B ?? null, metricsA: a, metricsB: b, survey: lik, surveyType: hasB ? "calibrated" : "opaque", note };
+    if (!isGuided) { setSaved(true); return; }
+    const session = { id: crypto.randomUUID(), at: new Date().toISOString(), formOrder: first, conditionOrder: seq, modeA: A ?? null, modeB: B ?? null, metricsA: a, metricsB: b, survey: lik, surveyType: hasB ? "calibrated" : "opaque", note };
     try {
       const prev = JSON.parse(localStorage.getItem("veritrust_ai_sessions") || "[]");
       localStorage.setItem("veritrust_ai_sessions", JSON.stringify([...prev, session]));
@@ -344,6 +345,7 @@ export default function Page() {
   const [step, setStep] = useState<Step>("landing");
   const [plan, setPlan] = useState<Plan>("full");
   const [cond, setCond] = useState<Cond>("A");
+  const [seq, setSeq] = useState<"AB" | "BA">("AB");
   const [forms, setForms] = useState<{ A: Scenario[]; B: Scenario[]; first: string }>({ A: [], B: [], first: "1" });
   const [A, setA] = useState<Result>();
   const [B, setB] = useState<Result>();
@@ -365,7 +367,10 @@ export default function Page() {
     const f1 = shuffle(one ? SET_1 : SET_2), f2 = shuffle(one ? SET_2 : SET_1);
     setForms({ A: f1, B: p === "b" ? f1 : f2, first: one ? "1" : "2" });
     setPlan(p); setA(undefined); setB(undefined);
-    setCond(p === "b" ? "B" : "A");
+    const ab = Math.random() < 0.5;
+    const order: "AB" | "BA" = p === "full" ? (ab ? "AB" : "BA") : p === "a" ? "AB" : "BA";
+    setSeq(order);
+    setCond(order === "AB" ? "A" : "B");
     setLandingTarget(undefined);
     setStep("sandbox");
     window.scrollTo({ top: 0 });
@@ -377,6 +382,8 @@ export default function Page() {
     setStep("landing");
   };
 
+  const hasNext = plan === "full" && ((seq === "AB" && cond === "A") || (seq === "BA" && cond === "B"));
+
   return (
     <main className="min-h-screen bg-canvas">
       <Header step={step} onCase={() => setDrawer(true)} />
@@ -384,12 +391,13 @@ export default function Page() {
         <motion.div key={step === "sandbox" ? `sandbox-${cond}` : step} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ type: "spring", stiffness: 220, damping: 28 }}>
           {step === "landing" && <Landing start={start} initialSection={landingTarget} />}
           {step === "sandbox" && (
-            <Sandbox mode={cond} items={forms[cond]} guided={plan === "full"} onExit={exit} onDone={(r) => {
-              if (cond === "A") { setA(r); if (plan === "full") setCond("B"); else setStep("results"); }
-              else { setB(r); setStep("results"); }
+            <Sandbox mode={cond} items={forms[cond]} hasNext={hasNext} onExit={exit} onDone={(r) => {
+              if (cond === "A") setA(r); else setB(r);
+              if (hasNext) setCond(cond === "A" ? "B" : "A");
+              else setStep("results");
             }} />
           )}
-          {step === "results" && <Results A={A} B={B} first={forms.first} restart={exit} onTry={start} />}
+          {step === "results" && <Results A={A} B={B} first={forms.first} seq={seq} isGuided={plan === "full"} restart={exit} onTry={start} />}
         </motion.div>
       </AnimatePresence>
       <CaseStudyDrawer open={drawer} onClose={() => setDrawer(false)} />
