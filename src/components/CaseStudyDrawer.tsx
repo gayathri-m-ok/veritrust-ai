@@ -66,10 +66,13 @@ export default function CaseStudyDrawer({ open, onClose }: { open: boolean; onCl
                 </div>
               ))}
               {tab === 2 && (<>
-                <Block title="Design"><p>Within-subjects: every participant completes Mode A (8 items) and Mode B (8 items). Two parallel scenario forms are randomly assigned to conditions so no item repeats, and item order is shuffled.</p></Block>
+                <Block title="Design"><p>Counterbalanced within-subjects (AB vs. BA): every participant completes Mode A (8 items) and Mode B (8 items). Two parallel scenario forms are randomly assigned so no item repeats, and item order is shuffled.</p></Block>
                 <Block title="75% reliability benchmark"><p>Each form holds six accurate and two flawed recommendations. Flawed items sound plausible but conflict with dermatological guidance.</p></Block>
                 <Block title="Behavioral telemetry"><p>Per-item decision latency (ms), follow or override choice, choice accuracy, and Clinical Note inspection clicks (Mode B).</p></Block>
                 <Block title="Instrument"><p>Self-confidence slider (0–100%) after each block, plus a 3-item, 5-point Likert survey and an optional note.</p></Block>
+                <Block title="Empirical pilot findings (N = 24, 384 trials)">
+                  <p>Across 24 counterbalanced participants (13 BA, 11 AB), Mode B reduced over-reliance on flawed recommendations from <b>81.25%</b> to <b>2.08%</b> (<i>t</i>(23) = -11.86, <i>p</i> &lt; .001, <i>d<sub>z</sub></i> = -2.42) while raising appropriate reliance on accurate advice from <b>83.96%</b> to <b>99.29%</b> (<i>p</i> &lt; .001, <i>d<sub>z</sub></i> = 0.99) and overall decision accuracy from <b>67.92%</b> to <b>99.00%</b> (<i>p</i> &lt; .001). Active decision latency showed no significant slowdown (1.81 s vs. 2.13 s, <i>p</i> = .104), and order effects were null (<i>p</i> = .907).</p>
+                </Block>
               </>)}
               {tab === 3 && (<>
                 <Block title="Simulated consultation scope"><p>Responses are scripted, not generated, and no real medical advice is given. Do not use any scenario to make health decisions.</p></Block>
